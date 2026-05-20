@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文法別4択クイズ｜中間テスト5</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #fdf8f2;
+  --warm-white: #fffefb;
+  --ink: #2c2416;
+  --ink-soft: #5a4f3e;
+  --ink-muted: #9a8e7d;
+  --accent: #b85c2c;
+  --accent-light: #f4e8df;
+  --green: #2e7d46;
+  --green-light: #e8f5eb;
+  --red: #b83232;
+  --red-light: #fdf0ee;
+  --gold: #b07d1a;
+  --gold-light: #fdf3e3;
+  --border: #e2d8cc;
+  --shadow: rgba(44,36,22,0.07);
+  --shadow-md: rgba(44,36,22,0.13);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;line-height:1.75;}
+
+/* PASSWORD */
+#pw-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--cream);padding:20px;}
+.pw-card{background:var(--warm-white);border:1.5px solid var(--border);border-radius:18px;padding:52px 40px;max-width:420px;width:100%;text-align:center;box-shadow:0 6px 32px var(--shadow);}
+.pw-eyebrow{font-family:'Source Code Pro',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:14px;}
+.pw-title{font-family:'Lora',serif;font-size:28px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.pw-sub{font-size:13px;color:var(--ink-muted);margin-bottom:36px;}
+.pw-input{width:100%;padding:14px 18px;border:1.5px solid var(--border);border-radius:10px;font-size:17px;font-family:'Source Code Pro',monospace;background:var(--cream);color:var(--ink);outline:none;transition:border-color 0.2s;letter-spacing:0.12em;margin-bottom:14px;text-align:center;}
+.pw-input:focus{border-color:var(--accent);background:#fff;}
+.pw-btn{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:background 0.2s,transform 0.1s;letter-spacing:0.06em;}
+.pw-btn:hover{background:#a04d22;}
+.pw-btn:active{transform:scale(0.98);}
+.pw-error{color:var(--red);font-size:13px;margin-top:11px;min-height:20px;font-weight:500;}
+
+/* MAIN APP */
+#app{display:none;max-width:720px;margin:0 auto;padding:24px 16px 60px;}
+
+
+
+/* QUIZ SCREEN */
+#quiz-screen{display:none;}
+.dots-bar{display:flex;justify-content:center;gap:9px;margin-bottom:20px;}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--border);transition:all 0.25s;}
+.dot.done{background:var(--green);}
+.dot.active{background:var(--accent);transform:scale(1.2);}
+.progress-wrap{background:var(--border);border-radius:99px;height:5px;margin-bottom:22px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:99px;transition:width 0.4s ease;}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px;}
+.quiz-header-left{display:flex;flex-direction:column;gap:3px;}
+.set-label{font-family:'Source Code Pro',monospace;font-size:11px;letter-spacing:0.2em;color:var(--accent);font-weight:600;}
+.q-label{font-size:13px;color:var(--ink-muted);}
+.score-badge{font-family:'Source Code Pro',monospace;font-size:14px;color:var(--ink-soft);background:var(--accent-light);padding:6px 14px;border-radius:8px;font-weight:600;}
+.q-card{background:var(--warm-white);border:1.5px solid var(--border);border-radius:16px;padding:28px 26px;margin-bottom:18px;box-shadow:0 3px 16px var(--shadow);}
+.q-text{font-family:'Lora',serif;font-size:19px;font-weight:600;color:var(--ink);line-height:1.65;margin-bottom:14px;}
+.q-ja{font-size:13.5px;color:var(--ink-soft);background:var(--cream);border-left:3px solid var(--border);padding:10px 14px;border-radius:0 8px 8px 0;font-style:italic;line-height:1.6;}
+.choices{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+.choice-btn{width:100%;text-align:left;padding:14px 18px;background:var(--warm-white);border:1.5px solid var(--border);border-radius:11px;font-size:15px;font-family:'Noto Sans JP',sans-serif;color:var(--ink);cursor:pointer;transition:all 0.15s;line-height:1.5;}
+.choice-btn:hover:not(:disabled){border-color:var(--accent);background:var(--accent-light);}
+.choice-btn.correct{background:var(--green-light)!important;border-color:var(--green)!important;color:var(--green);font-weight:700;}
+.choice-btn.wrong{background:var(--red-light)!important;border-color:var(--red)!important;color:var(--red);}
+.choice-btn:disabled{cursor:default;}
+.explanation{background:var(--gold-light);border:1.5px solid #deba68;border-radius:12px;padding:18px 20px;font-size:14px;color:var(--ink-soft);display:none;line-height:1.8;}
+.explanation.show{display:block;}
+.exp-label{font-family:'Source Code Pro',monospace;font-size:11px;letter-spacing:0.2em;color:var(--gold);font-weight:600;margin-bottom:8px;text-transform:uppercase;}
+.exp-body{color:var(--ink-soft);}
+.exp-school{margin-top:8px;font-size:12px;color:var(--ink-muted);font-style:italic;}
+.next-btn{width:100%;padding:15px;background:var(--accent);color:#fff;border:none;border-radius:11px;font-size:16px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:background 0.2s;margin-top:16px;display:none;letter-spacing:0.05em;}
+.next-btn:hover{background:#a04d22;}
+.next-btn.show{display:block;}
+
+/* SET RESULT */
+#set-result{display:none;background:var(--warm-white);border:1.5px solid var(--border);border-radius:18px;padding:36px 28px;box-shadow:0 4px 24px var(--shadow);}
+.result-eyebrow{font-family:'Source Code Pro',monospace;font-size:11px;letter-spacing:0.3em;color:var(--ink-muted);margin-bottom:8px;text-transform:uppercase;}
+.result-score{font-family:'Lora',serif;font-size:56px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:10px;}
+.result-score span{font-size:22px;color:var(--ink-muted);font-weight:400;}
+.result-msg{font-size:15px;color:var(--ink-soft);margin-bottom:28px;line-height:1.8;padding:16px;background:var(--cream);border-radius:10px;}
+.mistakes-title{font-family:'Lora',serif;font-size:17px;font-weight:700;margin-bottom:14px;color:var(--ink);}
+.mistake-item{background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:10px;font-size:13.5px;line-height:1.75;}
+.mistake-q{font-weight:700;color:var(--ink);margin-bottom:4px;}
+.mistake-ja{font-size:12.5px;color:var(--ink-muted);font-style:italic;margin-bottom:6px;}
+.mistake-yours{color:var(--red);font-size:13px;}
+.mistake-ans{color:var(--green);font-weight:700;}
+.mistake-exp{color:var(--ink-soft);margin-top:6px;font-size:13px;}
+.mistake-school{color:var(--ink-muted);font-size:12px;font-style:italic;margin-top:4px;}
+.continue-btn{width:100%;padding:15px;background:var(--accent);color:#fff;border:none;border-radius:11px;font-size:16px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:background 0.2s;margin-top:24px;letter-spacing:0.05em;}
+.continue-btn:hover{background:#a04d22;}
+
+/* TOTAL RESULT */
+#total-result{display:none;background:var(--warm-white);border:1.5px solid var(--border);border-radius:18px;padding:44px 28px;box-shadow:0 4px 24px var(--shadow);text-align:center;}
+.total-eyebrow{font-family:'Source Code Pro',monospace;font-size:11px;letter-spacing:0.3em;color:var(--ink-muted);margin-bottom:12px;text-transform:uppercase;}
+.total-title{font-family:'Lora',serif;font-size:26px;font-weight:700;color:var(--ink);margin-bottom:22px;}
+.total-score{font-family:'Lora',serif;font-size:68px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:8px;}
+.total-score span{font-size:26px;color:var(--ink-muted);font-weight:400;}
+.total-pct{font-family:'Source Code Pro',monospace;font-size:14px;color:var(--ink-muted);margin-bottom:20px;}
+.total-msg{font-size:15px;color:var(--ink-soft);margin-bottom:28px;line-height:1.8;padding:18px;background:var(--cream);border-radius:12px;text-align:left;}
+.set-summary{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:28px;}
+.set-pill{background:var(--cream);border:1.5px solid var(--border);border-radius:99px;padding:7px 18px;font-size:13px;color:var(--ink-soft);}
+.set-pill strong{color:var(--accent);}
+.total-btns{display:flex;flex-direction:column;gap:10px;}
+.restart-btn{padding:15px 36px;background:var(--accent);color:#fff;border:none;border-radius:11px;font-size:16px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:background 0.2s;letter-spacing:0.06em;width:100%;}
+.restart-btn:hover{background:#a04d22;}
+.back-top-btn{padding:14px 36px;background:var(--warm-white);color:var(--accent);border:1.5px solid var(--accent);border-radius:11px;font-size:15px;font-weight:700;font-family:'Noto Sans JP',sans-serif;cursor:pointer;transition:all 0.2s;letter-spacing:0.06em;width:100%;}
+.back-top-btn:hover{background:var(--accent-light);}
+
+@media(max-width:480px){
+  .pw-card{padding:36px 22px;}
+  .pw-title{font-size:24px;}
+  .q-text{font-size:16px;}
+  .q-card{padding:20px 16px;}
+  .choice-btn{font-size:14px;padding:12px 14px;}
+  .result-score{font-size:44px;}
+  .total-score{font-size:52px;}
+  #app{padding:16px 10px 60px;}
+  .chapter-card{padding:16px 18px;}
+  .ch-name{font-size:17px;}
+}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD SCREEN -->
+<div id="pw-screen">
+  <div class="pw-card">
+    <div class="pw-eyebrow">English Grammar</div>
+    <div class="pw-title">文法別4択クイズ</div>
+    <div class="pw-sub">パスワードを入力してください</div>
+    <input class="pw-input" type="password" id="pw-input" placeholder="password" autocomplete="off">
+    <button class="pw-btn" onclick="checkPw()">入る</button>
+    <div class="pw-error" id="pw-error"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="dots-bar" id="dots-bar"></div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="quiz-header">
+      <div class="quiz-header-left">
+        <div class="set-label" id="set-label"></div>
+        <div class="q-label" id="q-label"></div>
+      </div>
+      <div class="score-badge" id="score-badge"></div>
+    </div>
+    <div class="q-card">
+      <div class="q-text" id="q-text"></div>
+      <div class="q-ja" id="q-ja"></div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="explanation" id="explanation">
+      <div class="exp-label">解説</div>
+      <div class="exp-body" id="exp-body"></div>
+      <div class="exp-school" id="exp-school"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+
+  <!-- SET RESULT -->
+  <div id="set-result">
+    <div class="result-eyebrow" id="res-eyebrow"></div>
+    <div class="result-score" id="res-score"></div>
+    <div class="result-msg" id="res-msg"></div>
+    <div class="mistakes-title" id="mistakes-title"></div>
+    <div id="mistakes-list"></div>
+    <button class="continue-btn" id="continue-btn" onclick="continueQuiz()"></button>
+  </div>
+
+  <!-- TOTAL RESULT -->
+  <div id="total-result">
+    <div class="total-eyebrow">All Sets Complete</div>
+    <div class="total-title">お疲れさまでした！</div>
+    <div class="total-score" id="total-score"></div>
+    <div class="total-pct" id="total-pct"></div>
+    <div class="total-msg" id="total-msg"></div>
+    <div class="set-summary" id="set-summary"></div>
+    <div class="total-btns">
+      <button class="restart-btn" onclick="restartChapter()">もう一度この章を挑戦する</button>
+      <button class="back-top-btn" onclick="backToTop()">最初からやり直す</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== QUESTION DATA =====
+const CHAPTERS = [
+  {
+    id: 0,
+    name: "中間テスト5",
+    questions: [
+      {
+        q: "The little girl gradually（　　　　）to like the boy next door.",
+        ja: "その少女は次第に隣の家の男の子を好きになった。",
+        choices: ["became","came","changed","felt"],
+        answer: "came",
+        exp: "come to doで「～するようになる」。come to like ～「～を好きになるようになる」。become to likeとは通常言わない。",
+        school: "日本大"
+      },
+      {
+        q: "The relationship between Elizabeth and Edward needs（　　　　）.",
+        ja: "エリザベスとエドワードの関係は修復される必要がある。",
+        choices: ["mend","mending","to mended","to be mend"],
+        answer: "mending",
+        exp: "need doingで「～される必要がある」という受け身の意味になる。need mending = need to be mended。",
+        school: "追手門学院大"
+      },
+      {
+        q: "A: Excuse me. Can you（　　　　）me a favor? B: Sure, what can I do for you?",
+        ja: "A：すみません、お願いを聞いていただけますか。B：もちろん。何をしましょうか。",
+        choices: ["ask","do","have","take"],
+        answer: "do",
+        exp: "do A a favorで「Aの頼みを聞く」。Can you do me a favor?は定番表現。",
+        school: "京都産業大"
+      },
+      {
+        q: "I remember（　　　　）an old friend of mine at an academic conference five years ago.",
+        ja: "私は5年前の学会で旧友に会ったことを覚えている。",
+        choices: ["meet","meeting","to have met","to meet"],
+        answer: "meeting",
+        exp: "remember doingは「～したことを覚えている」。remember to doは「忘れずに～する」。",
+        school: "共立女子大"
+      },
+      {
+        q: "Kent was a brilliant mathematician. As the problems got more complicated, he became more（　　　　）about them.",
+        ja: "ケントは優秀な数学者だった。問題がより複雑になるにつれ、彼はますますわくわくした。",
+        choices: ["exciting","excite","excited","excitement"],
+        answer: "excited",
+        exp: "人が主語で「興奮した／わくわくした」という感情を表すのでexcitedを使う。",
+        school: "獨協大"
+      },
+      {
+        q: "His lecture was so difficult that we（　　　　）understand it.",
+        ja: "彼の講義はとても難しく、私たちはほとんど理解できなかった。",
+        choices: ["could hard","couldn't hard","could hardly","couldn't hardly"],
+        answer: "could hardly",
+        exp: "hardlyは「ほとんど～ない」。could hardly understandで「ほとんど理解できなかった」。",
+        school: "獨協医科大"
+      },
+      {
+        q: "Please report the（　　　　）numbers of the sales increase of each division immediately.",
+        ja: "各部門の売上増加のそれぞれの数字を至急報告してください。",
+        choices: ["respectful","respective","respected","respecting"],
+        answer: "respective",
+        exp: "respectiveは「それぞれの」。respectful「礼儀正しい」、respected「尊敬される」と区別する。",
+        school: "青山学院大"
+      },
+      {
+        q: "The two sisters are mistaken for each other because they are very（　　　　）.",
+        ja: "その2人の姉妹はとても似ているので、お互いに間違えられる。",
+        choices: ["like","alike","likely","same"],
+        answer: "alike",
+        exp: "alikeは「よく似ている」。叙述用法で使う。look alikeの形が基本。",
+        school: "芝浦工大"
+      },
+      {
+        q: "Train passengers will be affected by an average rise in（　　　　）of more than 4% next January.",
+        ja: "鉄道利用者は来年1月に平均4%以上の運賃値上げの影響を受けるだろう。",
+        choices: ["figure","fares","cash","bills"],
+        answer: "fares",
+        exp: "fareは「交通機関の運賃」。複数形faresで「運賃全般」。",
+        school: "北里大"
+      },
+      {
+        q: "He is（　　　　）of playing every kind of music, from classical to pop.",
+        ja: "彼はクラシックからポップスまであらゆる種類の音楽を演奏できる。",
+        choices: ["able","capable","competent","possible"],
+        answer: "capable",
+        exp: "be capable of doingで「～することができる」。ableはbe able to doの形で使う。",
+        school: "中央大"
+      },
+      {
+        q: "Credit cards（　　　　）us to buy things without using cash.",
+        ja: "クレジットカードによって、私たちは現金なしで買い物ができる。",
+        choices: ["afford","allow","are able for","are possible for"],
+        answer: "allow",
+        exp: "allow A to doで「Aが～することを可能にする」。",
+        school: "駒澤大"
+      },
+      {
+        q: "The retail price for our new range of fruit juices has not been decided（　　　　）.",
+        ja: "当社の新しいフルーツジュースの小売価格はまだ決まっていない。",
+        choices: ["never","already","too","yet"],
+        answer: "yet",
+        exp: "not ～ yetで「まだ～ない」。",
+        school: "名城大"
+      }
+    ]
+  }
+];
+
+// ===== CONSTANTS =====
+const PER_SET = 5;
+const TOTAL_SETS = 5;
+
+// ===== STATE =====
+let currentChapter = null;
+let sets = [];
+let currentSet = 0;
+let currentQIdx = 0;
+let setScore = 0;
+let totalScore = 0;
+let setScores = [];
+let currentSetMistakes = [];
+let answered = false;
+
+// ===== PASSWORD =====
+document.getElementById('pw-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPw();
+});
+
+function checkPw() {
+  const v = document.getElementById('pw-input').value.trim();
+  if (v === 'sugihara') {
+    document.getElementById('pw-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    startChapter(CHAPTERS[0]);
+  } else {
+    document.getElementById('pw-error').textContent = 'パスワードが違います。もう一度お試しください。';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+
+// ===== START CHAPTER =====
+function startChapter(ch) {
+  currentChapter = ch;
+  // Build 5 sets of 5 questions (repeat & shuffle if < 25 questions)
+  let pool = [];
+  while (pool.length < TOTAL_SETS * PER_SET) {
+    pool = pool.concat(shuffle([...ch.questions]));
+  }
+  pool = pool.slice(0, TOTAL_SETS * PER_SET);
+  sets = [];
+  for (let i = 0; i < TOTAL_SETS; i++) {
+    sets.push(pool.slice(i * PER_SET, (i + 1) * PER_SET));
+  }
+  currentSet = 0; currentQIdx = 0;
+  setScore = 0; totalScore = 0;
+  setScores = []; currentSetMistakes = [];
+  showSection('quiz-screen');
+  renderQuestion();
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion() {
+  answered = false;
+  const q = sets[currentSet][currentQIdx];
+  const totalQ = currentSet * PER_SET + currentQIdx + 1;
+  const total = TOTAL_SETS * PER_SET;
+
+  // Dots
+  const dots = document.getElementById('dots-bar');
+  dots.innerHTML = '';
+  for (let i = 0; i < TOTAL_SETS; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < currentSet ? ' done' : i === currentSet ? ' active' : '');
+    dots.appendChild(d);
+  }
+
+  // Progress bar
+  document.getElementById('progress-bar').style.width = ((totalQ - 1) / total * 100) + '%';
+
+  // Header
+  document.getElementById('set-label').textContent = `SET ${currentSet + 1} / ${TOTAL_SETS}`;
+  document.getElementById('q-label').textContent = `問題 ${currentQIdx + 1} / ${PER_SET}`;
+  document.getElementById('score-badge').textContent = `✓ ${setScore} / ${currentQIdx}`;
+
+  // Question
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-ja').textContent = q.ja;
+
+  // Choices (shuffled)
+  const shuffledChoices = shuffle([...q.choices]);
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  shuffledChoices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => selectAnswer(c, q, btn);
+    choicesEl.appendChild(btn);
+  });
+
+  // Hide explanation & next btn
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('next-btn').classList.remove('show');
+}
+
+// ===== SELECT ANSWER =====
+function selectAnswer(selected, q, btn) {
+  if (answered) return;
+  answered = true;
+
+  const correct = selected === q.answer;
+  if (correct) { setScore++; totalScore++; }
+  else { currentSetMistakes.push({ q, selected }); }
+
+  // Highlight all buttons
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.answer) b.classList.add('correct');
+    else if (b === btn && !correct) b.classList.add('wrong');
+  });
+
+  // Update score
+  document.getElementById('score-badge').textContent = `✓ ${setScore} / ${currentQIdx + 1}`;
+
+  // Show explanation
+  document.getElementById('exp-body').textContent = q.exp;
+  document.getElementById('exp-school').textContent = '出典：' + q.school;
+  document.getElementById('explanation').classList.add('show');
+
+  // Next button
+  const nextBtn = document.getElementById('next-btn');
+  const isLastInSet = currentQIdx === PER_SET - 1;
+  const isLastSet = currentSet === TOTAL_SETS - 1;
+  if (isLastInSet) {
+    nextBtn.textContent = isLastSet ? '最終結果を見る →' : 'セット結果を見る →';
+  } else {
+    nextBtn.textContent = '次の問題へ →';
+  }
+  nextBtn.classList.add('show');
+}
+
+// ===== NEXT QUESTION =====
+function nextQuestion() {
+  if (currentQIdx === PER_SET - 1) {
+    showSetResult();
+  } else {
+    currentQIdx++;
+    renderQuestion();
+  }
+}
+
+// ===== SET RESULT =====
+function showSetResult() {
+  showSection('set-result');
+  setScores.push(setScore);
+
+  document.getElementById('res-eyebrow').textContent = `SET ${currentSet + 1} 結果`;
+  document.getElementById('res-score').innerHTML = `${setScore}<span> / ${PER_SET}</span>`;
+
+  let msg = '';
+  if (setScore === PER_SET) msg = '🎉 パーフェクト！第16〜19章の内容を完璧に理解しています。この調子で全セット制覇しましょう！。この調子で全セット制覇しましょう！';
+  else if (setScore >= 4) msg = '🌟 あと一歩！高得点です。惜しかった問題の章を振り返って確認しましょう。';
+  else if (setScore >= 3) msg = '👍 合格ライン！基本は押さえています。解説を読み込んで苦手な単元を補強しましょう。';
+  else msg = '📖 要復習。能動／受動の分詞の区別から分詞構文の用法まで、解説をしっかり読んでから次へ！';
+  document.getElementById('res-msg').textContent = msg;
+
+  // Mistakes for this set only
+  const mistakesList = document.getElementById('mistakes-list');
+  const mistakesTitle = document.getElementById('mistakes-title');
+  // currentSetMistakes contains mistakes from the whole chapter so far, filter to this set
+  const thisSetQs = sets[currentSet];
+  const thisMistakes = currentSetMistakes.filter(m => thisSetQs.includes(m.q));
+
+  if (thisMistakes.length === 0) {
+    mistakesTitle.textContent = '';
+    mistakesList.innerHTML = '<p style="color:var(--green);font-size:14px;font-weight:700;padding:12px 0;">全問正解です！🎊</p>';
+  } else {
+    mistakesTitle.textContent = '間違えた問題の解説';
+    mistakesList.innerHTML = '';
+    thisMistakes.forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'mistake-item';
+      d.innerHTML = `
+        <div class="mistake-q">${m.q.q}</div>
+        <div class="mistake-ja">${m.q.ja}</div>
+        <div class="mistake-yours">あなたの解答：${m.selected}</div>
+        <div class="mistake-ans">正解：${m.q.answer}</div>
+        <div class="mistake-exp">${m.q.exp}</div>
+        <div class="mistake-school">出典：${m.q.school}</div>`;
+      mistakesList.appendChild(d);
+    });
+  }
+
+  const continueBtn = document.getElementById('continue-btn');
+  continueBtn.textContent = currentSet === TOTAL_SETS - 1
+    ? '総合結果を見る →'
+    : `SET ${currentSet + 2} へ進む →`;
+}
+
+function continueQuiz() {
+  if (currentSet === TOTAL_SETS - 1) {
+    showTotalResult();
+  } else {
+    currentSet++;
+    currentQIdx = 0;
+    setScore = 0;
+    currentSetMistakes = [];
+    showSection('quiz-screen');
+    renderQuestion();
+  }
+}
+
+// ===== TOTAL RESULT =====
+function showTotalResult() {
+  showSection('total-result');
+  const maxScore = TOTAL_SETS * PER_SET;
+  const pct = Math.round(totalScore / maxScore * 100);
+
+  document.getElementById('total-score').innerHTML = `${totalScore}<span> / ${maxScore}</span>`;
+  document.getElementById('total-pct').textContent = `正答率 ${pct}%`;
+
+  let msg = '';
+  if (pct === 100) msg = '🏆 全問正解！第16〜19章を完全にマスターしています。後半も自信を持って挑みましょう！。次の章にもぜひ挑戦しましょう！';
+  else if (pct >= 80) msg = '🌟 優秀な成績です！惜しかった問題の章を復習すれば、さらに実力アップできます。';
+  else if (pct >= 60) msg = '👍 まずまずの結果です。間違えた問題の解説を読み返し、もう一度挑戦してみましょう！';
+  else msg = '📖 しっかり復習しましょう。動詞・形容詞・副詞・名詞の語法の各章に戻って基礎を固めてから再挑戦しましょう！';
+  document.getElementById('total-msg').textContent = msg;
+
+  const summary = document.getElementById('set-summary');
+  summary.innerHTML = '';
+  setScores.forEach((s, i) => {
+    const p = document.createElement('div');
+    p.className = 'set-pill';
+    p.innerHTML = `SET ${i + 1}：<strong>${s}/${PER_SET}</strong>`;
+    summary.appendChild(p);
+  });
+}
+
+function restartChapter() { startChapter(CHAPTERS[0]); }
+function backToTop() { startChapter(CHAPTERS[0]); }
+
+// ===== UTILITIES =====
+function showSection(id) {
+  ['quiz-screen', 'set-result', 'total-result'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.display = s === id ? 'block' : 'none';
+  });
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
